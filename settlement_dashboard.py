@@ -30,8 +30,15 @@ from gql.transport.requests import RequestsHTTPTransport
 # Config
 # ---------------------------------------------------------------------------
 
-API_ENDPOINT = os.environ.get("ATVENU_GRAPHQL_ENDPOINT", "https://api.atvenu.com")
-API_TOKEN = os.environ.get("ATVENU_API_TOKEN", "")
+def _get_secret(key: str, default: str = "") -> str:
+    """Read from Streamlit Cloud secrets first, then fall back to env vars."""
+    try:
+        return st.secrets[key]
+    except (KeyError, FileNotFoundError):
+        return os.environ.get(key, default)
+
+API_ENDPOINT = _get_secret("ATVENU_GRAPHQL_ENDPOINT", "https://api.atvenu.com")
+API_TOKEN = _get_secret("ATVENU_API_TOKEN")
 
 ACCOUNTS_PAGE_SIZE = 20
 SHOWS_PAGE_SIZE = 200
